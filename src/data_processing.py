@@ -1,15 +1,17 @@
 
 # Movie Review Data Processing
 # Cleans dataset/IMDB Dataset.csv into dataset/clean_movie_reviews.csv
-# Run: python code/movie-data-processing.py
+# Run: python src/data_processing.py
 
 import html
 import re
+from pathlib import Path
 
 import pandas as pd
 
-RAW_PATH = "dataset/IMDB Dataset.csv"
-CLEAN_PATH = "dataset/clean_movie_reviews.csv"
+ROOT = Path(__file__).resolve().parent.parent
+RAW_PATH = ROOT / "dataset" / "IMDB Dataset.csv"
+CLEAN_PATH = ROOT / "dataset" / "clean_movie_reviews.csv"
 
 # --------------------------------
 # 1) Load + initial snapshot

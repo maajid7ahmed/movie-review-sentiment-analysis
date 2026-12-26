@@ -1,0 +1,187 @@
+
+=== 1) LOAD THE CLEAN DATASET ===
+Rows: 49578 | Columns: ['text', 'label']
+Missing text: 0
+Missing labels: 0
+Duplicate text: 0
+Median words per review: 172.0
+
+Label distribution:
+label
+positive    24882
+negative    24696
+Name: count, dtype: int64
+
+Example positive review:
+One of the other reviewers has mentioned that after watching just 1 Oz episode you'll be hooked. They are right, as this is exactly what happened with me. The first thing that struck me about Oz was its brutality and unflinching scenes of violence, which set in right from the word GO. Trust me, this
+
+Example negative review:
+Basically there's a family where a little boy (Jake) thinks there's a zombie in his closet & his parents are fighting all the time. This movie is slower than a soap opera... and suddenly, Jake decides to become Rambo and kill the zombie. OK, first of all when you're going to make a film you must Dec
+
+=== 2) THE TARGET: SENTIMENT CLASSIFICATION ===
+Sentiment classes: ['positive', 'negative']
+Number of classes: 2
+
+Class percentages:
+label
+positive    50.19
+negative    49.81
+Name: proportion, dtype: float64
+
+=== 3) TRAIN/TEST SPLIT ===
+Training reviews: 34704
+Test reviews: 14874
+Training labels:
+label
+positive    17417
+negative    17287
+Name: count, dtype: int64
+
+Test labels:
+label
+positive    7465
+negative    7409
+Name: count, dtype: int64
+
+=== 4) BASELINE: ALWAYS PREDICT THE MAJORITY CLASS ===
+Majority class: positive
+Accuracy: 0.502
+F1-score: 0.668
+
+=== 5) TF-IDF + LOGISTIC REGRESSION ===
+Vocabulary size learned from training text: 553244
+Training accuracy: 0.953
+Test accuracy: 0.901
+Test precision: 0.888
+Test recall: 0.918
+Test F1-score: 0.903
+
+=== 6) TF-IDF + RIDGE CLASSIFIER ===
+Training accuracy: 0.998
+Test accuracy: 0.915
+Test precision: 0.904
+Test recall: 0.93
+Test F1-score: 0.917
+
+=== 7) MODEL COMPARISON ===
+              Model  Accuracy  Precision  Recall  F1-score
+  Majority Baseline     0.502      0.502   1.000     0.668
+Logistic Regression     0.901      0.888   0.918     0.903
+   Ridge Classifier     0.915      0.904   0.930     0.917
+
+=== 8) CLASSIFICATION REPORTS ===
+
+LOGISTIC REGRESSION:
+              precision    recall  f1-score   support
+
+    negative       0.91      0.88      0.90      7409
+    positive       0.89      0.92      0.90      7465
+
+    accuracy                           0.90     14874
+   macro avg       0.90      0.90      0.90     14874
+weighted avg       0.90      0.90      0.90     14874
+
+Logistic Regression Confusion Matrix:
+[[6547  862]
+ [ 612 6853]]
+
+RIDGE CLASSIFIER:
+              precision    recall  f1-score   support
+
+    negative       0.93      0.90      0.91      7409
+    positive       0.90      0.93      0.92      7465
+
+    accuracy                           0.92     14874
+   macro avg       0.92      0.92      0.92     14874
+weighted avg       0.92      0.92      0.92     14874
+
+Ridge Classifier Confusion Matrix:
+[[6672  737]
+ [ 522 6943]]
+
+=== 9) NEGATION: WITH AND WITHOUT STOPWORD REMOVAL ===
+Stopwords kept:
+Accuracy: 0.901
+F1-score: 0.903
+
+Stopwords removed:
+Accuracy: 0.893
+F1-score: 0.896
+
+Review: The movie was not good
+  Stopwords kept: negative
+  Stopwords removed: positive
+
+Review: The movie was very good
+  Stopwords kept: positive
+  Stopwords removed: positive
+
+Review: I did not enjoy this film
+  Stopwords kept: positive
+  Stopwords removed: positive
+
+Review: I really enjoyed this film
+  Stopwords kept: positive
+  Stopwords removed: positive
+
+=== 10) WHAT THE MODEL LEARNED ===
+Top 10 words/phrases supporting negative sentiment:
+['bad', 'worst', 'awful', 'the worst', 'boring', 'poor', 'terrible', 'waste', 'nothing', 'no']
+
+Top 10 words/phrases supporting positive sentiment:
+['great', 'excellent', 'best', 'perfect', 'wonderful', 'amazing', 'the best', 'and', 'love', 'well']
+
+=== 11) ERROR ANALYSIS ===
+Correct predictions: 13400
+Incorrect predictions: 1474
+
+Accuracy by actual sentiment:
+true
+negative    88.37
+positive    91.80
+Name: correct, dtype: float64
+
+Three incorrectly predicted reviews:
+
+Actual: positive
+Predicted: negative
+Review: This is the definitive movie version of Hamlet. Branagh cuts nothing, but there are no wasted moments.
+
+Actual: negative
+Predicted: positive
+Review: I must admit, ashamed though I am, that as an impressionable young teenager this below par horror-chiller was one of my favourite all time films. Nine years after first viewing Stephen King's frightening story however I have now come to my senses, and am able to assess Fritz Kiersch's work more reas
+
+Actual: positive
+Predicted: negative
+Review: After seeing the 'oh so acclaimed' Fargo and thinking it was nothing more than average, I was wandering if it would be a good idea to rent another Coen 'masterpiece'. This time I was much less disappointed than I was with Fargo and I must say that most of the credit for that goes to the good jokes a
+
+=== 12) NEW MOVIE REVIEWS ===
+
+Review: This was one of the best movies I have ever watched. Excellent acting and story.
+Predicted sentiment: positive
+Prediction confidence: 94.64 %
+
+Review: The movie was boring and terrible. I wasted my time watching it.
+Predicted sentiment: negative
+Prediction confidence: 98.59 %
+
+Review: The film was interesting and the actors performed brilliantly.
+Predicted sentiment: positive
+Prediction confidence: 52.73 %
+
+Review: I did not enjoy this movie. The story was weak and the acting was poor.
+Predicted sentiment: negative
+Prediction confidence: 93.71 %
+
+Review: The movie was not bad, but it was not very impressive either.
+Predicted sentiment: negative
+Prediction confidence: 92.62 %
+
+=== 13) SAVE MODELS AND RESULTS ===
+Saved: models/logistic_regression.joblib
+Saved: models/ridge_classifier.joblib
+Saved: models/logistic_regression_no_stopwords.joblib
+Saved: results/model_comparison.txt
+Saved: results/results.txt
+
+=== SENTIMENT ANALYSIS COMPLETED ===

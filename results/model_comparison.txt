@@ -1,0 +1,4 @@
+              Model  Accuracy  Precision  Recall  F1-score
+  Majority Baseline     0.502      0.502   1.000     0.668
+Logistic Regression     0.901      0.888   0.918     0.903
+   Ridge Classifier     0.915      0.904   0.930     0.917

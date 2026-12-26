@@ -14,105 +14,42 @@ Examples:
 | The movie was boring and poorly directed. | Negative |
 | I really enjoyed the story and acting. | Positive |
 
-The project compares three machine-learning algorithms using TF-IDF text features:
-
-1. Multinomial Naive Bayes
-2. Logistic Regression
-3. Linear Support Vector Machine (Linear SVM)
-
-It also compares unigram features with unigram and bigram features.
+The project compares Logistic Regression and Ridge Classifier, using TF-IDF features, with a majority-class baseline.
 
 ## 2. Project Objectives
 
-- Understand and apply Natural Language Processing.
-- Explore and prepare a movie-review dataset.
-- Clean and preprocess review text.
+- Explore, clean and prepare a movie-review dataset.
 - Convert text into numerical features using TF-IDF.
-- Train and compare three machine-learning algorithms.
-- Evaluate model performance using classification metrics.
+- Train, compare and save the models.
 - Analyze incorrectly classified reviews.
-- Build a model that predicts sentiment from new movie reviews.
+- Predict sentiment for new movie reviews.
 
 ## 3. Dataset
 
-This project uses the **IMDb Large Movie Review Dataset**, introduced by Maas et al. (2011).
+**IMDB Dataset of 50K Movie Reviews**, a CSV version of the dataset by Maas et al. (2011).
 
-Dataset source:
+Download: https://www.kaggle.com/datasets/lakshmi25npathi/imdb-dataset-of-50k-movie-reviews
 
-https://ai.stanford.edu/~amaas/data/sentiment/
-
-Direct download:
-
-https://ai.stanford.edu/~amaas/data/sentiment/aclImdb_v1.tar.gz
-
-Dataset information:
-
-- Total labeled reviews: 50,000
-- Positive reviews: 25,000
-- Negative reviews: 25,000
-- Training partition: 25,000 reviews
-- Testing partition: 25,000 reviews
-- Classification type: Binary classification
-
-The dataset also contains unlabeled reviews, which are not required for this supervised learning project.
-
-### Dataset Structure
-
-After extracting the downloaded archive, the dataset should contain:
+Place the file here:
 
 ```text
-aclImdb/
-├── train/
-│   ├── pos/
-│   └── neg/
-├── test/
-│   ├── pos/
-│   └── neg/
-└── README
+dataset/IMDB Dataset.csv
 ```
 
-Each text file contains one movie review.
-
-The project will load the reviews and assign their sentiment labels based on their folder names.
-
-**Note:** Do not upload the complete raw dataset to GitHub unless redistribution is permitted. Keep the dataset locally and document its source.
+It has 50,000 reviews (25,000 positive, 25,000 negative) in the columns `review` and `sentiment`. Cleaning creates `dataset/clean_movie_reviews.csv` with 49,578 reviews. The CSV files are not stored in Git because of their size.
 
 ## 4. Technologies and Libraries
 
-| Technology | Purpose |
-|---|---|
-| Python | Main programming language |
-| pandas | Data manipulation and analysis |
-| NumPy | Numerical operations |
-| scikit-learn | Machine learning and text vectorization |
-| Matplotlib | Data visualization |
-| Seaborn | Confusion matrix visualization |
-| joblib | Saving and loading trained models |
+Python, pandas, NumPy, scikit-learn and joblib.
 
-## 5. Machine Learning Models
+## 5. Models
 
-The project compares three algorithms.
+- Majority-class baseline
+- Logistic Regression
+- Ridge Classifier
+- Logistic Regression with English stopwords removed (for comparison)
 
-### 5.1 Multinomial Naive Bayes
-
-A probabilistic machine-learning algorithm commonly used for text classification.
-
-### 5.2 Logistic Regression
-
-A supervised learning algorithm used to classify reviews based on their numerical text features.
-
-### 5.3 Linear Support Vector Machine
-
-A classification algorithm that learns a decision boundary to separate positive and negative reviews.
-
-### TF-IDF Feature Experiments
-
-Each model will be tested using two configurations:
-
-- Unigrams: individual words.
-- Unigrams and bigrams: individual words and two-word combinations.
-
-This produces six experiments in total.
+The main models use unigrams and bigrams (`ngram_range=(1, 2)`, `min_df=2`), with a stratified 70/30 split and random seed 42.
 
 ## 6. Model Evaluation
 
@@ -124,36 +61,25 @@ The models will be evaluated using:
 - **F1-score:** A balance between precision and recall.
 - **Confusion Matrix:** Shows correct and incorrect predictions.
 
-The best model will be selected using the actual experimental results.
+The models were compared by test accuracy and F1-score.
 
 ## 7. Project Structure
 
 ```text
 movie-review-sentiment-analysis/
-│
 ├── dataset/
-│   ├── raw/
-│   └── processed/
-│       └── cleaned_reviews.csv
-│
+│   ├── IMDB Dataset.csv
+│   └── clean_movie_reviews.csv
 ├── src/
-│   ├── data_exploration.py
 │   ├── data_processing.py
-│   ├── preprocessing.py
-│   ├── train.py
-│   ├── evaluate.py
-│   └── predict.py
-│
+│   └── movie-sentiment-analysis.py
 ├── models/
-│   └── best_model.joblib
-│
+│   ├── logistic_regression.joblib
+│   ├── logistic_regression_no_stopwords.joblib
+│   └── ridge_classifier.joblib
 ├── results/
-│   ├── model_comparison.csv
-│   ├── classification_report.txt
-│   ├── confusion_matrix.png
-│   ├── error_analysis.csv
-│   └── predictions.txt
-│
+│   ├── model_comparison.txt
+│   └── results.txt
 ├── README.md
 ├── project_paper.md
 ├── requirements.txt
@@ -162,89 +88,43 @@ movie-review-sentiment-analysis/
 
 ## 8. Installation
 
-### Requirements
+Requires Python 3.12 or newer. In Windows PowerShell:
 
-- Python 3.12 recommended
-- Git
-- Windows, Linux, or macOS
-- IMDb dataset downloaded and extracted
-
-### Step 1: Clone the Repository
-
-```bash
+```powershell
 git clone https://github.com/maajid7ahmed/movie-review-sentiment-analysis.git
-
 cd movie-review-sentiment-analysis
-```
-
-### Step 2: Create a Virtual Environment
-
-For Windows PowerShell:
-
-```powershell
-py -3.12 -m venv .venv
-```
-
-Activate it:
-
-```powershell
+py -m venv .venv
 .\.venv\Scripts\Activate.ps1
-```
-
-### Step 3: Install Dependencies
-
-Create a `requirements.txt` file containing:
-
-```text
-numpy>=1.26,<2.0
-pandas>=2.2
-scikit-learn>=1.5
-matplotlib>=3.8
-seaborn>=0.13
-joblib>=1.4
-```
-
-Install the packages:
-
-```powershell
-python -m pip install --upgrade pip
-
 pip install -r requirements.txt
 ```
 
-## 9. Project Workflow
+## 9. How to Run
 
-The project follows these main steps:
+```powershell
+python src/data_processing.py
+python src/movie-sentiment-analysis.py
+```
 
-1. Download and explore the IMDb dataset.
-2. Load positive and negative reviews.
-3. Check missing values and duplicate reviews.
-4. Clean and preprocess the text.
-5. Split the dataset into training and testing sets.
-6. Convert text into numerical features using TF-IDF.
-7. Train the three machine-learning models.
-8. Compare model performance.
-9. Select and save the best model.
-10. Evaluate the selected model.
-11. Analyze incorrect predictions.
-12. Test the model using new movie reviews.
+The second script saves the models to `models/` and the results to `results/`.
 
-The TF-IDF vectorizer must be fitted using training data only. The test data must remain separate from model training and tuning.
+To use a saved model:
+
+```python
+import joblib
+
+model = joblib.load("models/ridge_classifier.joblib")
+print(model.predict(["I really enjoyed this film"])[0])
+```
+
+Only load joblib files from a source you trust.
 
 ## 10. Results
 
-The following table will be completed after running the experiments.
-
-| Model | Features | Accuracy | Precision | Recall | F1-score |
-|---|---|---|---|---|---|
-| Naive Bayes | Unigrams | Pending | Pending | Pending | Pending |
-| Naive Bayes | Unigrams + Bigrams | Pending | Pending | Pending | Pending |
-| Logistic Regression | Unigrams | Pending | Pending | Pending | Pending |
-| Logistic Regression | Unigrams + Bigrams | Pending | Pending | Pending | Pending |
-| Linear SVM | Unigrams | Pending | Pending | Pending | Pending |
-| Linear SVM | Unigrams + Bigrams | Pending | Pending | Pending | Pending |
-
-The final report will identify the best model based on the measured results.
+| Model | Accuracy | Precision | Recall | F1-score |
+|---|---|---|---|---|
+| Majority Baseline | 0.502 | 0.502 | 1.000 | 0.668 |
+| Logistic Regression | 0.901 | 0.888 | 0.918 | 0.903 |
+| Ridge Classifier | **0.915** | **0.904** | **0.930** | **0.917** |
 
 ## 11. References
 

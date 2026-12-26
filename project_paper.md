@@ -18,11 +18,11 @@ Nowadays, people share their opinions about movies through online platforms. The
 
 This project applies NLP techniques and machine-learning algorithms to automate the process of identifying the sentiment expressed in movie reviews.
 
-The project uses the IMDb Large Movie Review Dataset, which contains 50,000 labeled reviews divided into positive and negative categories. Text preprocessing and Term Frequency–Inverse Document Frequency (TF-IDF) are used to prepare the reviews for machine learning.
+The project uses the IMDB Dataset of 50K Movie Reviews, stored locally as `dataset/IMDB Dataset.csv`. After removing 422 duplicates, 49,578 reviews remain. Text preprocessing and Term Frequency–Inverse Document Frequency (TF-IDF) are used to prepare the reviews for machine learning.
 
-Three machine-learning algorithms are compared: Multinomial Naive Bayes, Logistic Regression, and Linear Support Vector Machine (SVM). Their performance is evaluated using accuracy, precision, recall, F1-score, and confusion matrices.
+Two machine-learning algorithms, Logistic Regression and Ridge Classifier, are compared with a majority-class baseline. Their performance is evaluated using accuracy, precision, recall, F1-score, and confusion matrices.
 
-The results will identify the best-performing model based on the experiments conducted.
+The Ridge Classifier performed best, with 91.5% test accuracy and an F1-score of 0.917, compared with 90.1% and 0.903 for Logistic Regression and 50.2% accuracy for the baseline.
 
 **Keywords:** Natural Language Processing, Sentiment Analysis, Machine Learning, Text Classification, IMDb, TF-IDF.
 
@@ -67,7 +67,7 @@ The specific objectives are:
 1. To understand and explore the IMDb movie-review dataset.
 2. To clean and preprocess movie-review text.
 3. To convert text into numerical features using TF-IDF.
-4. To train three machine-learning classification algorithms.
+4. To train two machine-learning classification algorithms and a baseline.
 5. To compare the performance of the selected algorithms.
 6. To evaluate the models using appropriate classification metrics.
 7. To identify and analyze incorrectly classified reviews.
@@ -77,7 +77,7 @@ The specific objectives are:
 
 1. How can Natural Language Processing be used to classify movie reviews?
 2. How do different machine-learning algorithms perform in movie-review sentiment classification?
-3. Does using bigram features improve classification performance compared with unigram features?
+3. Does removing English stopwords affect classification performance?
 4. What types of movie reviews are difficult for the trained model to classify correctly?
 
 ## 1.6 Scope of the Study
@@ -89,7 +89,7 @@ The system classifies reviews into two categories:
 - Positive
 - Negative
 
-The project uses the IMDb Large Movie Review Dataset and compares three traditional machine-learning algorithms.
+The project uses the IMDb Large Movie Review Dataset and compares two traditional machine-learning algorithms with a majority-class baseline.
 
 The project does not classify emotions such as happiness, anger, sadness, or fear. It focuses only on identifying positive and negative opinions.
 
@@ -203,33 +203,17 @@ Bigrams can help represent expressions such as "not good", where the combination
 
 ## 2.6 Machine-Learning Algorithms
 
-### 2.6.1 Multinomial Naive Bayes
+### 2.6.1 Majority-Class Baseline
 
-Multinomial Naive Bayes is a supervised machine-learning algorithm based on probability.
-
-It is commonly used for text classification because it can efficiently classify documents using their word features.
-
-The algorithm calculates the probability that a review belongs to a particular sentiment category.
-
-It is included in this project as one of the classification models.
+The baseline always predicts the most common class in the training data. It shows the minimum performance a useful model should exceed.
 
 ### 2.6.2 Logistic Regression
 
-Logistic Regression is a supervised machine-learning algorithm used for classification problems.
+Logistic Regression is a supervised machine-learning algorithm used for classification problems. It estimates the probability that an input belongs to a particular category. In this project it uses TF-IDF features to predict whether a movie review is positive or negative.
 
-It estimates the probability that an input belongs to a particular category.
+### 2.6.3 Ridge Classifier
 
-In this project, Logistic Regression uses TF-IDF features to predict whether a movie review is positive or negative.
-
-### 2.6.3 Linear Support Vector Machine
-
-Support Vector Machine is a machine-learning algorithm used for classification.
-
-Linear SVM attempts to identify a decision boundary that separates different classes.
-
-It is commonly applied to text-classification problems because it can work with high-dimensional numerical text features.
-
-This project uses Linear SVM to classify positive and negative movie reviews.
+The Ridge Classifier is a linear model that uses L2 regularization to limit large feature weights and reduce overfitting. It is well suited to high-dimensional text features.
 
 ## 2.7 Model Evaluation Metrics
 
@@ -253,7 +237,7 @@ This chapter introduced the major concepts used in the project.
 
 Natural Language Processing provides methods for analyzing written text, while TF-IDF converts text into numerical features.
 
-Multinomial Naive Bayes, Logistic Regression, and Linear SVM are used to train and compare sentiment-classification models.
+Logistic Regression and Ridge Classifier are trained and compared with a majority-class baseline.
 
 ---
 
@@ -277,27 +261,23 @@ Their performance is compared to identify the best-performing model for the sele
 
 ## 3.3 Dataset Description
 
-The project uses the IMDb Large Movie Review Dataset introduced by Maas et al. (2011).
+The project uses the IMDB Dataset of 50K Movie Reviews, a CSV version of the Large Movie Review Dataset introduced by Maas et al. (2011).
 
 Dataset source:
 
-https://ai.stanford.edu/~amaas/data/sentiment/
+https://www.kaggle.com/datasets/lakshmi25npathi/imdb-dataset-of-50k-movie-reviews
 
-The dataset contains:
+Local location in the project:
+
+`dataset/IMDB Dataset.csv`
 
 | Dataset information | Number |
 |---|---:|
 | Total labeled reviews | 50,000 |
 | Positive reviews | 25,000 |
 | Negative reviews | 25,000 |
-| Original training reviews | 25,000 |
-| Original testing reviews | 25,000 |
 
-The dataset contains separate folders for positive and negative reviews.
-
-Each review is stored in a text file.
-
-The project loads these files and assigns the appropriate sentiment label.
+The file has two columns, `review` and `sentiment`. The processing script renames them to `text` and `label` and saves the cleaned data as `dataset/clean_movie_reviews.csv`.
 
 ## 3.4 Data Exploration
 
@@ -316,69 +296,36 @@ These activities help identify potential data-quality problems.
 
 ## 3.5 Data Cleaning and Preprocessing
 
-The review text is cleaned before feature extraction.
+The script `src/data_processing.py` performs the following steps:
 
-The preprocessing process includes:
+1. Removing rows with missing values.
+2. Normalizing the labels.
+3. Decoding HTML entities and removing HTML tags.
+4. Removing extra whitespace and empty reviews.
+5. Removing duplicate reviews before the train/test split.
 
-1. Converting text to lowercase where appropriate.
-2. Removing HTML tags.
-3. Removing unnecessary formatting.
-4. Removing extra whitespace.
-5. Preserving meaningful sentiment expressions.
-
-Negation words must be preserved because they can change the meaning of a sentence.
-
-Duplicate reviews should be removed before the final training and testing split to reduce the risk of the same review appearing in both sets.
+The text is converted to lowercase during TF-IDF vectorization. Stopwords, including negation words, are kept in the main models.
 
 ## 3.6 Data Splitting
 
-The dataset is divided into training and testing data.
+The cleaned labeled reviews are combined in one file and split into 70% training data (34,704 reviews) and 30% testing data (14,874 reviews). The original 25,000/25,000 partitions of the Large Movie Review Dataset are not used.
 
-The training data is used to teach the machine-learning algorithms.
-
-The testing data is used to evaluate their performance on reviews not used for training.
-
-A stratified split is used to preserve the proportion of positive and negative reviews in both sets.
-
-The random seed is documented so that the experiment can be reproduced.
-
-**Implementation note:** The final code must document whether the original IMDb training and testing partitions are preserved or whether the labeled reviews are combined and split again. If creating a new split, remove duplicates first and use a stratified split. Do not place the same review in both partitions.
+The split is stratified to preserve the class proportions, and the random seed is 42.
 
 ## 3.7 Feature Extraction
 
-After preprocessing, the review text is converted into numerical features using TF-IDF.
-
-Two configurations are tested:
-
-- Unigrams: `ngram_range=(1, 1)`
-- Unigrams and bigrams: `ngram_range=(1, 2)`
-
-The TF-IDF vectorizer is fitted only on the training data and then used to transform the testing data.
-
-This prevents information from the testing dataset from influencing the training process.
+The review text is converted into numerical features using TF-IDF with `ngram_range=(1, 2)` (single words and two-word phrases) and `min_df=2`. The vectorizer is fitted only on the training data.
 
 ## 3.8 Model Training
 
-Three machine-learning algorithms are trained:
-
-1. Multinomial Naive Bayes.
-2. Logistic Regression.
-3. Linear Support Vector Machine.
-
-Each algorithm is tested with both TF-IDF configurations.
-
-This produces six experiments.
-
-| Experiment | Algorithm | Features |
+| Experiment | Algorithm | Stopwords |
 |---|---|---|
-| 1 | Naive Bayes | Unigrams |
-| 2 | Naive Bayes | Unigrams + Bigrams |
-| 3 | Logistic Regression | Unigrams |
-| 4 | Logistic Regression | Unigrams + Bigrams |
-| 5 | Linear SVM | Unigrams |
-| 6 | Linear SVM | Unigrams + Bigrams |
+| 1 | Majority-class baseline | Not applicable |
+| 2 | Logistic Regression (`max_iter=1000`) | Kept |
+| 3 | Ridge Classifier (default settings) | Kept |
+| 4 | Logistic Regression (`max_iter=1000`) | English stopwords removed |
 
-All experiments use the same training and testing split for a fair comparison.
+All experiments use the same training and testing split.
 
 ## 3.9 Model Evaluation
 
@@ -398,26 +345,11 @@ Macro F1-score may be used as the main selection metric because it gives equal i
 
 ## 3.10 Error Analysis
 
-After selecting the best-performing model, incorrectly classified reviews are examined.
-
-At least five incorrect predictions will be analyzed where available.
-
-The analysis considers:
-
-- The original review.
-- The actual sentiment.
-- The predicted sentiment.
-- Possible reasons for the incorrect prediction.
-
-Possible reasons include sarcasm, negation, mixed opinions, and ambiguous language.
+Incorrectly classified test reviews are examined to find possible causes, such as sarcasm, negation and mixed opinions.
 
 ## 3.11 Prediction on New Reviews
 
-The final trained model is saved using joblib.
-
-It is then tested using new movie reviews that were not included in the training or testing data.
-
-At least three new examples are used to demonstrate how the system predicts positive or negative sentiment.
+The trained pipelines are saved with joblib in the `models/` folder. Five new reviews are used to demonstrate prediction, using Logistic Regression because it provides class probabilities.
 
 ## 3.12 Tools and Technologies
 
@@ -427,8 +359,6 @@ At least three new examples are used to demonstrate how the system predicts posi
 | pandas | Data preparation |
 | NumPy | Numerical operations |
 | scikit-learn | Machine learning and evaluation |
-| Matplotlib | Charts |
-| Seaborn | Confusion matrix visualization |
 | joblib | Model saving and loading |
 | Git and GitHub | Version control and project submission |
 
@@ -436,122 +366,88 @@ At least three new examples are used to demonstrate how the system predicts posi
 
 # CHAPTER FOUR: RESULTS AND DISCUSSION
 
-**Important:** Complete this chapter after running your actual experiments. Do not invent model scores or results.
-
 ## 4.1 Dataset Exploration Results
 
-Report the actual dataset exploration results.
-
 | Information | Result |
-|---|---|
-| Total reviews loaded | To be completed |
-| Positive reviews | To be completed |
-| Negative reviews | To be completed |
-| Duplicate reviews removed | To be completed |
-| Empty reviews removed | To be completed |
-| Training reviews | To be completed |
-| Testing reviews | To be completed |
+|---|---:|
+| Total reviews loaded | 50,000 |
+| Duplicate reviews removed | 422 |
+| Empty reviews removed | 0 |
+| Reviews after cleaning | 49,578 |
+| Positive reviews | 24,882 |
+| Negative reviews | 24,696 |
+| Training reviews | 34,704 |
+| Testing reviews | 14,874 |
+| Median words per review | 172 |
 
 ## 4.2 Model Comparison Results
 
-The following table will be completed after training all six experiments.
+Precision, recall and F1-score are for the positive class.
 
-| Model | Features | Accuracy | Precision | Recall | F1-score |
-|---|---|---|---|---|---|
-| Naive Bayes | Unigrams | Pending | Pending | Pending | Pending |
-| Naive Bayes | Unigrams + Bigrams | Pending | Pending | Pending | Pending |
-| Logistic Regression | Unigrams | Pending | Pending | Pending | Pending |
-| Logistic Regression | Unigrams + Bigrams | Pending | Pending | Pending | Pending |
-| Linear SVM | Unigrams | Pending | Pending | Pending | Pending |
-| Linear SVM | Unigrams + Bigrams | Pending | Pending | Pending | Pending |
+| Model | Accuracy | Precision | Recall | F1-score |
+|---|---:|---:|---:|---:|
+| Majority Baseline | 0.502 | 0.502 | 1.000 | 0.668 |
+| Logistic Regression | 0.901 | 0.888 | 0.918 | 0.903 |
+| Ridge Classifier | 0.915 | 0.904 | 0.930 | 0.917 |
 
-State whether precision, recall, and F1-score are macro averages, weighted averages, or class-specific measurements.
+Training accuracy was 0.953 for Logistic Regression and 0.998 for the Ridge Classifier.
 
 ## 4.3 Best Model Selection
 
-**Best model:** To be completed.
+**Best model:** Ridge Classifier with TF-IDF unigrams and bigrams.
 
-**Best TF-IDF configuration:** To be completed.
-
-**Selection metric:** To be completed.
-
-**Accuracy:** To be completed.
-
-**Precision:** To be completed.
-
-**Recall:** To be completed.
-
-**F1-score:** To be completed.
-
-The best model will be selected based on the measured evaluation results.
-
-The discussion should explain why the selected model performed better or worse than the other algorithms.
+It had the highest test accuracy (0.915) and F1-score (0.917). The larger gap between its training and test accuracy shows that it fits the training data more closely than Logistic Regression does.
 
 ## 4.4 Confusion Matrix
 
-Insert the confusion matrix produced by the evaluation script.
+**Table: Confusion matrix of the Ridge Classifier**
 
-**Figure 1: Confusion Matrix of the Best Model**
+| | Predicted negative | Predicted positive |
+|---|---:|---:|
+| Actual negative | 6,672 | 737 |
+| Actual positive | 522 | 6,943 |
 
-[Insert confusion_matrix.png here.]
-
-Explain the number of correctly and incorrectly classified positive and negative reviews.
+The model classified 13,615 reviews correctly and 1,259 incorrectly. It mislabeled negative reviews as positive more often than the reverse.
 
 ## 4.5 Error Analysis
 
-At least five incorrectly classified reviews should be examined.
+Examples misclassified by the Ridge Classifier:
 
-| Example | Actual sentiment | Predicted sentiment | Possible reason |
+| Review | Actual | Predicted | Possible reason |
 |---|---|---|---|
-| 1 | To be completed | To be completed | To be completed |
-| 2 | To be completed | To be completed | To be completed |
-| 3 | To be completed | To be completed | To be completed |
-| 4 | To be completed | To be completed | To be completed |
-| 5 | To be completed | To be completed | To be completed |
-
-Discuss patterns supported by the actual examples.
+| Praise for a film version of Hamlet | Positive | Negative | Praise worded with "nothing" and "wasted" |
+| An adult reassessing a teenage favourite horror film | Negative | Positive | Past praise mixed with present criticism |
+| "This movie was by far the best ever..." | Negative | Positive | Sarcasm |
+| A review comparing a film with the disliked Fargo | Positive | Negative | Criticism of another film |
+| A reply to another reviewer's complaint | Positive | Negative | Negative wording that the writer goes on to reject |
 
 ## 4.6 New Review Predictions
 
-Test the selected model using at least three new movie reviews.
+| Movie Review | Predicted | Confidence |
+|---|---|---:|
+| This was one of the best movies I have ever watched. Excellent acting and story. | Positive | 94.64% |
+| The movie was boring and terrible. I wasted my time watching it. | Negative | 98.59% |
+| The film was interesting and the actors performed brilliantly. | Positive | 52.73% |
+| I did not enjoy this movie. The story was weak and the acting was poor. | Negative | 93.71% |
+| The movie was not bad, but it was not very impressive either. | Negative | 92.62% |
 
-| Movie Review | Predicted Sentiment |
-|---|---|
-| Insert new review 1 | To be completed |
-| Insert new review 2 | To be completed |
-| Insert new review 3 | To be completed |
-
-Explain whether the predictions appear reasonable.
+The predictions are reasonable, although the third has low confidence and the last review is mixed rather than clearly negative.
 
 ## 4.7 Discussion of Results
 
-Discuss the following questions using your actual experimental findings:
+Both models performed far better than the baseline, and the Ridge Classifier performed best.
 
-1. Which machine-learning algorithm achieved the best performance?
-2. Did bigrams improve performance compared with unigrams?
-3. Which algorithm performed worst?
-4. What types of reviews were difficult to classify?
-5. What limitations were observed during the experiments?
+Removing English stopwords lowered Logistic Regression accuracy from 0.901 to 0.893 and F1-score from 0.903 to 0.896. With stopwords kept, "The movie was not good" was correctly predicted as negative; with stopwords removed it was predicted as positive. Keeping stopwords does not solve every case: both versions predicted "I did not enjoy this film" as positive.
 
-The discussion must be based on the results generated by the project.
-
----
+Logistic Regression gave strong negative weights to words such as "bad", "worst" and "boring", and strong positive weights to "great", "excellent" and "best".
 
 # CHAPTER FIVE: CONCLUSION AND RECOMMENDATIONS
 
 ## 5.1 Conclusion
 
-This project focuses on developing a movie-review sentiment-analysis system using Natural Language Processing and machine learning.
+This project developed a system that classifies movie reviews as positive or negative using TF-IDF features and machine learning.
 
-The project uses the IMDb Large Movie Review Dataset to train models that classify movie reviews into positive and negative categories.
-
-TF-IDF is used to convert review text into numerical features. Three machine-learning algorithms are compared: Multinomial Naive Bayes, Logistic Regression, and Linear Support Vector Machine.
-
-The models are evaluated using accuracy, precision, recall, F1-score, and confusion matrices.
-
-The final conclusion will be based on the actual experimental results and will identify the best-performing algorithm and feature configuration.
-
-**Final findings:** Complete this section after the experiments have been conducted.
+**Final findings:** The Ridge Classifier achieved the best result, with 91.5% accuracy and an F1-score of 0.917. Logistic Regression achieved 90.1% and 0.903. Keeping stopwords gave slightly better results than removing them.
 
 ## 5.2 Recommendations
 
@@ -576,6 +472,8 @@ The project has several limitations:
 4. Sarcasm and irony may be difficult to identify.
 5. Mixed opinions within a single review may cause classification errors.
 6. Model performance depends on the quality and characteristics of the dataset.
+7. The models were compared on the test set, without a separate validation set or cross-validation.
+8. Unigram-only features and other algorithms, such as Naive Bayes and Linear SVM, were not tested.
 
 ---
 
@@ -584,6 +482,10 @@ The project has several limitations:
 Maas, A. L., Daly, R. E., Pham, P. T., Huang, D., Ng, A. Y., & Potts, C. (2011). *Learning Word Vectors for Sentiment Analysis*. Proceedings of the 49th Annual Meeting of the Association for Computational Linguistics: Human Language Technologies.
 
 https://aclanthology.org/P11-1015/
+
+Kaggle. *IMDB Dataset of 50K Movie Reviews*.
+
+https://www.kaggle.com/datasets/lakshmi25npathi/imdb-dataset-of-50k-movie-reviews
 
 Stanford AI Lab. *Large Movie Review Dataset*.
 
